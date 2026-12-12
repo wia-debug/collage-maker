@@ -80,6 +80,7 @@ export class CanvasController {
     const s = Math.min(w / this.maat.breedte, h / this.maat.hoogte) * 0.94;
     this.stage.scale({ x: s, y: s });
     this.stage.position({ x: (w - this.maat.breedte * s) / 2, y: (h - this.maat.hoogte * s) / 2 });
+    if (this.staartHandvat) this.updateStaartHandvat(this.editor.get().selectedIds);
     this.stage.batchDraw();
   }
 

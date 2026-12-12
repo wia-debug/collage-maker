@@ -81,3 +81,62 @@ test('roepballon en WordArt: dubbeltik opent de balk bovenaan', async ({ page })
   await expect(page.locator('#tekst-veld')).toBeFocused();
   await expect(page.locator('#tekst-op-canvas')).not.toBeFocused();
 });
+
+test.describe('aanraakscherm', () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== 'ipad', 'aanraken test ik op het iPad-project'));
+
+  test('tikken naast het veld stopt het typen en bewaart de tekst', async ({ page }) => {
+    await openNieuweCollage(page);
+    await nieuweBallon(page, 'praat');
+    await page.keyboard.type('Hoi');
+    const leeg = await page.evaluate(() => {
+      const c = window.__collage.controller.stage.container().getBoundingClientRect();
+      const p = window.__collage.controller.naarScherm(80, 80);
+      return { x: p.x, y: p.y, ok: p.x > c.left && p.y > c.top };
+    });
+    expect(leeg.ok).toBe(true);
+    await page.touchscreen.tap(leeg.x, leeg.y);
+    await expect(page.locator('#tekst-op-canvas')).not.toBeFocused();
+    expect((await elementen(page))[0].tekst).toBe('Hoi');
+  });
+});
+
+test('nog een ballon openen tijdens het typen bewaart de eerste tekst', async ({ page }) => {
+  await openNieuweCollage(page);
+  await nieuweBallon(page, 'praat');
+  await page.keyboard.type('Eerste');
+  await page.click('#ballon-nieuw-denk');
+  await expect(page.locator('#tekst-op-canvas')).toBeFocused();
+  await page.keyboard.type('Tweede');
+  await page.click('#tekst-op-canvas-klaar');
+  const els = await elementen(page);
+  expect(els.map((e: any) => e.tekst)).toEqual(['Eerste', 'Tweede']);
+});
+
+test('het veld ligt over de tekst, ook als het paneel opengaat (liggend)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromebook');
+  await openNieuweCollage(page);
+  await page.evaluate(() => {
+    const { editor } = window.__collage;
+    editor.add({ ...window.__collage.maakVorm({ x: 1, y: 1, vorm: 'ster', breedte: 10, hoogte: 10 }) });
+  });
+  await page.click('#tool-tekst');
+  await page.click('#ballon-nieuw-praat');
+  await page.click('#tekst-op-canvas-klaar');
+  await page.click('#tool-tekst'); // paneel dicht
+  await expect(page.locator('aside')).toHaveCount(0);
+  const id = (await elementen(page))[1].id;
+  await page.waitForTimeout(500);
+  const m = await middenVan(page, id);
+  await page.mouse.dblclick(m.x, m.y);
+  await expect(page.locator('#paneel-tekst')).toBeVisible();
+  await page.waitForTimeout(400);
+  const verschil = await page.evaluate((i) => {
+    const g = window.__collage.controller.group(i).findOne('Text');
+    const r = g.getClientRect();
+    const c = window.__collage.controller.stage.container().getBoundingClientRect();
+    const v = document.querySelector('#tekst-op-canvas')!.getBoundingClientRect();
+    return Math.abs(v.left - (c.left + r.x)) + Math.abs(v.top - (c.top + r.y));
+  }, id);
+  expect(verschil).toBeLessThan(4);
+});

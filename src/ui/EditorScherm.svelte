@@ -146,6 +146,7 @@
         const el = editor.get().collage.elementen.find((e) => e.id === id);
         const portret = matchMedia('(orientation: portrait)').matches;
         if (el?.type === 'tekst') {
+          if (el.vergrendeld) return;
           // In portret blijft de lade dicht, zodat ze het tekstveld niet bedekt.
           if (!portret) paneel = 'tekst';
           wijzigTekst(id);
@@ -190,7 +191,7 @@
 
   let tekstInvoer: { openen(tekst: string, id: string | null): void };
 
-  let tekstOpCanvas: { openen(id: string): void };
+  let tekstOpCanvas: { openen(id: string): void; klaar(): void };
 
   // Gewone tekst typ je rechtstreeks op het werkveld; WordArt (gebogen tekst) via de balk bovenaan.
   function wijzigTekst(id: string) {
@@ -201,7 +202,7 @@
   }
 
   function tekstOpCanvasKlaar(id: string, tekst: string, begin: string) {
-    if (tekst === begin) { editor.annuleerVoorbeeld(); return; }
+    if (tekst.replace(/\s+$/, '') === begin) { editor.annuleerVoorbeeld(); return; }
     tekstKlaar(editor, id, tekst);
   }
 
@@ -308,6 +309,8 @@
   // Portret: de lade ligt over het werkveld en klapt dicht zodra je het werkveld aanraakt.
   // Kies je zo een ander element, dan opent het selectie-effect daarna zijn eigen paneel weer. Tekenen houdt de lade open.
   function opWerkveldNeer(e: PointerEvent) {
+    // Op een aanraakscherm geeft het canvas geen focuswissel: rond rechtstreeks typen zelf af bij een tik ernaast.
+    if (!(e.target as HTMLElement | null)?.closest?.('#tekst-op-canvas, #tekst-op-canvas-klaar')) tekstOpCanvas?.klaar();
     if (!paneel || paneel === 'tekenen') return;
     if ((e.target as HTMLElement | null)?.closest?.('.context-balk')) return;
     if (!matchMedia('(orientation: portrait)').matches) return;
