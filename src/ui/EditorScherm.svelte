@@ -115,8 +115,10 @@
   });
   const PANEEL_VOOR: Record<Element['type'], Paneel | null> = { foto: 'foto', tekst: 'tekst', sticker: 'stickers', vorm: 'vormen', tekening: null };
 
+  // Alleen een ándere keuze opent een paneel, niet elke wijziging van de collage.
+  const gekozenId = $derived($editorState.selectedId);
   $effect(() => {
-    const id = $editorState.selectedId;
+    const id = gekozenId;
     untrack(() => {
       const el = editor.get().collage.elementen.find((e) => e.id === id);
       const p = el ? PANEEL_VOOR[el.type] : null;
@@ -264,6 +266,15 @@
     }
   }
 
+  // Portret: de lade ligt over het werkveld en klapt dicht zodra je het werkveld aanraakt.
+  // Kies je zo een ander element, dan opent het selectie-effect daarna zijn eigen paneel weer. Tekenen houdt de lade open.
+  function opWerkveldNeer(e: PointerEvent) {
+    if (!paneel || paneel === 'tekenen') return;
+    if ((e.target as HTMLElement | null)?.closest?.('.context-balk')) return;
+    if (!matchMedia('(orientation: portrait)').matches) return;
+    paneel = null;
+  }
+
   async function opDrop(e: DragEvent) {
     e.preventDefault();
     if (modaalOpen) return;
@@ -334,7 +345,7 @@
     </div>
   {/if}
   <div class="vak-tools"><GereedschapBalk actief={paneel} onKies={(p) => { if (p === 'achtergrond') editor.select(null); paneel = paneel === p ? null : p; }} /></div>
-  <div class="vak-canvas" id="canvas-vlak" role="application" aria-label="Collage">
+  <div class="vak-canvas" id="canvas-vlak" role="application" aria-label="Collage" onpointerdowncapture={opWerkveldNeer}>
     <div class="canvas" bind:this={canvasEl}></div>
     {#if keuze.length > 1}<KeuzeBalk {editor} {keuze} alle={$editorState.collage.elementen} />{:else if geselecteerd}<ContextBalk {editor} el={geselecteerd} onTekst={() => wijzigTekst(geselecteerd!.id)} onBijsnijden={() => openBijsnijden(geselecteerd!.id)} onAchtergrondWeg={() => void achtergrondWeg(geselecteerd!.id)} onMaakSticker={() => void maakSticker(geselecteerd!.id)} />{/if}
   </div>
