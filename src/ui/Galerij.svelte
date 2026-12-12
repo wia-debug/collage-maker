@@ -10,7 +10,6 @@
   import { bewaarBestand } from '../export/bewaar';
   import type { Instellingen } from '../storage/instellingen';
   import { toon } from './toast';
-  import { startTour, tourGezien } from '../tour/tour';
 
   let { inst, onOpenKopie, onSluit }: { inst: Instellingen; onOpenKopie: (pakket: Blob) => void; onSluit: () => void } = $props();
   let rijen = $state.raw<InzendingRij[]>([]);
@@ -20,7 +19,6 @@
   let groot = $state<string | null>(null);
   let bezig = $state<{ titel: string; deel: number | null } | null>(null);
   let dia = $state(false);
-  let tourTimer: ReturnType<typeof setTimeout> | undefined;
 
   async function laad() {
     for (const u of Object.values(urls)) URL.revokeObjectURL(u);
@@ -55,8 +53,8 @@
   async function wisEen() { const r = teWissen; teWissen = null; if (r) { await wisInzending(db, r.id); await laad(); } }
   async function wisAlles() { allesWissen = false; await wisAlleInzendingen(db); await laad(); }
 
-  onMount(async () => { await laad(); if (!tourGezien('galerij') && rijen.length) tourTimer = setTimeout(() => startTour('galerij'), 300); });
-  onDestroy(() => { clearTimeout(tourTimer); for (const u of Object.values(urls)) URL.revokeObjectURL(u); });
+  onMount(() => void laad());
+  onDestroy(() => { for (const u of Object.values(urls)) URL.revokeObjectURL(u); });
 </script>
 
 <div id="galerij" class="scherm" role="dialog" aria-modal="true" aria-labelledby="galerij-titel">

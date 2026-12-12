@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte';
   import Icon from './Icon.svelte';
   import CijferCode from './CijferCode.svelte';
   import SymboolCode from './SymboolCode.svelte';
@@ -10,7 +9,6 @@
   import { profielenActief, schrijfInstellingen, type CloudDelen, type Instellingen, type Toestel } from '../storage/instellingen';
   import { lijstProfielen, PIN_LENGTE, PIN_SYMBOLEN, wisProfiel, zetPin, type Profiel } from '../storage/profielen';
   import { STANDAARDCODE, wisAlles } from '../storage/opstart';
-  import { startTour, tourGezien } from '../tour/tour';
   import { toon } from './toast';
 
   let { inst, onInstellingen, onSluit, onKlas, onGalerij }: { inst: Instellingen; onInstellingen: (i: Instellingen) => void; onSluit: () => void; onKlas: () => void; onGalerij: () => void } = $props();
@@ -36,15 +34,12 @@
     { id: 'nooit', naam: 'Nooit' }, { id: 'kind', naam: 'Kind vragen' }, { id: 'leerkracht', naam: 'Mij vragen' },
   ];
 
-  let tourTimer: ReturnType<typeof setTimeout> | undefined;
-  onDestroy(() => clearTimeout(tourTimer));
 
   async function openMenu() {
     open = true;
     fout = '';
     profielen = await lijstProfielen(db);
     standaardCode = !!inst.master && (await controleerCode(STANDAARDCODE, inst.master));
-    if (!tourGezien('leerkracht')) tourTimer = setTimeout(() => startTour('leerkracht'), 300);
   }
 
   async function codeKlaar(c: string) {

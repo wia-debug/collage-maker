@@ -36,7 +36,7 @@
   import { voegFotoToe } from '../editor/foto-acties';
   import { afbeeldingenUit, FOUTTEKST, ImportFout } from '../import/afbeelding';
   import { toon } from './toast';
-  import { startTour, tourGezien } from '../tour/tour';
+  import { startTour } from '../tour/tour';
   import { db } from '../storage/db';
   import { bewaarCollage } from '../storage/collages';
   import { bewaarEigenSticker, snijTransparantBij, snijUit, StickerFout } from '../storage/eigen-stickers';
@@ -136,7 +136,6 @@
     stopToe = editor.opToevoegen((el) => { speel('plop'); if (magAnimeren()) requestAnimationFrame(() => controller?.springOp(el.id)); });
     stopWeg = editor.opWissen(() => speel('zoef'));
     if (import.meta.env.MODE === 'e2e') (window as any).__collage = { editor, assets, controller, maakVorm };
-    if (!tourGezien('editor')) setTimeout(() => startTour('editor'), 300);
   });
   function voorUitladen(e: BeforeUnloadEvent) {
     if (toestel !== 'chromebook' || !gewijzigdSindsBestand()) return;
@@ -423,9 +422,10 @@
   @media (orientation: portrait) {
     .editor {
       grid-template-columns: 1fr;
-      grid-template-rows: auto auto 1fr auto auto;
-      grid-template-areas: 'boven' 'opdracht' 'canvas' 'paneel' 'tools';
+      grid-template-rows: auto auto 1fr auto;
+      grid-template-areas: 'boven' 'opdracht' 'canvas' 'tools';
     }
-    .vak-paneel { width: auto; max-height: 42dvh; border-radius: 24px 24px 0 0; }
+    /* Schuiflade over het werkveld: het werkveld houdt zijn grootte, de collage verspringt niet. */
+    .vak-paneel { grid-area: canvas; align-self: end; z-index: 4; width: auto; max-height: 42dvh; border-radius: 24px 24px 0 0; box-shadow: 0 -6px 20px rgba(45, 42, 50, 0.18); }
   }
 </style>
