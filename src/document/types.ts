@@ -68,7 +68,11 @@ export interface TekstElement extends Basis {
   schaduw: boolean;
   ballon: string | null;
   wordart: WordArt | null;
+  ballonVorm?: BallonVorm; // afwezig met ballon = afgerond vlak zonder staart
+  staart?: { dx: number; dy: number }; // punt van de staart t.o.v. het midden van het tekstvak
 }
+
+export type BallonVorm = 'praat' | 'denk' | 'roep';
 
 export interface StickerElement extends Basis { type: 'sticker'; sticker: string; kleur: string; doorzichtigheid?: number /* 0.1..1, afwezig = 1 */ }
 

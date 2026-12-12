@@ -3,6 +3,7 @@ import type { TekstElement } from '../document/types';
 import { familie, fontStijl } from '../assets/fonts';
 import { baseGroup, type RenderCtx } from './base';
 import { renderWordArt } from './wordart';
+import { ballonNode } from './ballon';
 
 export function renderTekst(el: TekstElement, _ctx: RenderCtx): Konva.Group {
   if (el.wordart) return renderWordArt(el);
@@ -26,7 +27,9 @@ export function renderTekst(el: TekstElement, _ctx: RenderCtx): Konva.Group {
     shadowOffset: { x: el.grootte * 0.06, y: el.grootte * 0.08 },
   });
   const g = baseGroup({ ...el, hoogte: t.height() });
-  if (el.ballon) {
+  if (el.ballon && el.ballonVorm) {
+    g.add(ballonNode(el, el.breedte, t.height()));
+  } else if (el.ballon) {
     g.add(new Konva.Rect({ width: el.breedte, height: t.height(), fill: el.ballon, cornerRadius: el.grootte * 0.6, shadowColor: 'rgba(0,0,0,0.15)', shadowBlur: 10, shadowOffset: { x: 0, y: 3 } }));
   }
   g.add(t);

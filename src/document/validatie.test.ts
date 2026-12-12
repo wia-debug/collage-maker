@@ -158,3 +158,18 @@ describe('groepen', () => {
     expect(() => leesCollage({ ...nieuweCollage('vierkant'), elementen: [vorm(5), vorm(5)] })).toThrow(CollageFout);
   });
 });
+
+describe('tekstballonvelden', () => {
+  const met = (extra: Record<string, unknown>) => ({ ...nieuweCollage('vierkant'), elementen: [{ ...maakTekst({ x: 0, y: 0, tekst: 'a' }), ...extra }] });
+  it('oude tekst zonder ballonvelden is geldig', () => {
+    expect(() => leesCollage(met({}))).not.toThrow();
+  });
+  it('geldige vorm en staart blijven', () => {
+    const c = leesCollage(met({ ballon: '#FFF', ballonVorm: 'denk', staart: { dx: 1, dy: 2 } }));
+    expect(c.elementen[0]).toMatchObject({ ballonVorm: 'denk', staart: { dx: 1, dy: 2 } });
+  });
+  it('foute vorm of staart is ongeldig', () => {
+    expect(() => leesCollage(met({ ballonVorm: 'x' }))).toThrow(CollageFout);
+    expect(() => leesCollage(met({ staart: { dx: 'a', dy: 1 } }))).toThrow(CollageFout);
+  });
+});

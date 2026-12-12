@@ -165,3 +165,18 @@ describe('renderTekening', () => {
     expect(line.hitStrokeWidth()).toBeGreaterThanOrEqual(30);
   });
 });
+
+describe('tekstballonnen', () => {
+  it('praatballon tekent een ballonvorm achter de tekst', () => {
+    const t = { ...maakTekst({ x: 0, y: 0, tekst: 'Hoi' }), ballon: '#FFFFFF', ballonVorm: 'praat' as const, staart: { dx: -50, dy: 150 } };
+    const g = renderTekst(t, leeg);
+    expect(g.find('.ballon')).toHaveLength(1);
+    expect(g.find('Rect')).toHaveLength(0);
+  });
+  it('oude vlak-ballon blijft een afgeronde rechthoek zonder staart', () => {
+    const t = { ...maakTekst({ x: 0, y: 0, tekst: 'Hoi' }), ballon: '#FFFFFF' };
+    const g = renderTekst(t, leeg);
+    expect(g.find('.ballon')).toHaveLength(0);
+    expect(g.find('Rect')).toHaveLength(1);
+  });
+});

@@ -26,12 +26,14 @@ const isTekstOfNull: Controle = (v) => v === null || typeof v === 'string';
 const isGetalLijst: Controle = (v) => Array.isArray(v) && v.every(isGetal);
 const isGetalOfAfwezig: Controle = (v) => v === undefined || isGetal(v);
 const isUitsnede: Controle = (v) => v === null || (isObj(v) && ['x', 'y', 'breedte', 'hoogte'].every((k) => isGetal(v[k])));
+const isBallonVorm: Controle = (v) => v === undefined || v === 'praat' || v === 'denk' || v === 'roep';
+const isStaart: Controle = (v) => v === undefined || (isObj(v) && isGetal(v.dx) && isGetal(v.dy));
 const isKader: Controle = (v) => isObj(v) && isTekst(v.stijl) && isTekst(v.kleur) && (v.motief === undefined || isTekst(v.motief));
 
 // Per elementtype / achtergrondsoort: veld -> controle.
 const ELEMENT_VELDEN: Record<string, Record<string, Controle>> = {
   foto: { assetId: isTekstOfNull, uitsnede: isUitsnede, masker: isTekst, kader: isKader, filter: isTekst, helderheid: isGetal, contrast: isGetal, verhoudingVast: isBoolOfAfwezig, uitknipsel: isBoolOfAfwezig },
-  tekst: { tekst: isTekst, lettertype: isTekst, kleur: isTekst, grootte: isGetal },
+  tekst: { tekst: isTekst, lettertype: isTekst, kleur: isTekst, grootte: isGetal, ballonVorm: isBallonVorm, staart: isStaart },
   sticker: { sticker: isTekst, kleur: isTekst, doorzichtigheid: isGetalOfAfwezig },
   vorm: { vorm: isTekst, randDikte: isGetal, doorzichtigheid: isGetal },
   tekening: { gereedschap: isTekst, kleur: isTekst, dikte: isGetal, punten: isGetalLijst },
