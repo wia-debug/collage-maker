@@ -26,3 +26,21 @@ describe('ballon-geometrie', () => {
     expect(staartBollen(200, 100, { x: 50, y: 50 }, 40)).toHaveLength(0);
   });
 });
+
+describe('draairichting', () => {
+  it('de staart draait met de klok mee, zoals het lichaam (geen gat in de vulling)', async () => {
+    const { tekenBallonPad } = await import('./ballon');
+    for (const punt of [{ x: 50, y: 300 }, { x: 400, y: 10 }, { x: -100, y: 50 }, { x: 120, y: -200 }]) {
+      const pts: { x: number; y: number }[] = [];
+      const ctx = {
+        moveTo: (x: number, y: number) => { pts.length = 0; pts.push({ x, y }); },
+        lineTo: (x: number, y: number) => pts.push({ x, y }),
+        arc() {}, arcTo() {}, closePath() {},
+      };
+      tekenBallonPad(ctx, 'praat', 200, 100, punt, 40);
+      const [a, p, c] = pts;
+      const opp = (p.x - a.x) * (c.y - a.y) - (p.y - a.y) * (c.x - a.x);
+      expect(opp).toBeGreaterThan(0);
+    }
+  });
+});

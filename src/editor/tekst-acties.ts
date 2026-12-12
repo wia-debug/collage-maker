@@ -28,6 +28,12 @@ export function tekstKlaar(editor: Editor, id: string | null, tekst: string): vo
   editor.update(id, { tekst: schoon, breedte: natuurlijkeBreedte({ ...el, tekst: schoon }, max) });
 }
 
+/** Standaardstaart van een nieuwe ballon: linksonder, onder het tekstvak. */
+export function standaardStaart(el: Pick<TekstElement, 'breedte' | 'grootte' | 'regelafstand'>): { dx: number; dy: number } {
+  const h = el.grootte * el.regelafstand + el.grootte;
+  return { dx: -el.breedte * 0.25, dy: h / 2 + el.grootte * 1.6 };
+}
+
 export function tekstStijlPatch(el: TekstElement, patch: Partial<TekstElement>, canvasBreedte: number): Partial<TekstElement> {
   return { ...patch, breedte: natuurlijkeBreedte({ ...el, ...patch }, canvasBreedte * 0.8) };
 }

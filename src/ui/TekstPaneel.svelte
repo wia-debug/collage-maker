@@ -6,13 +6,30 @@
   import { FORMATEN } from '../document/formats';
   import type { Element, TekstElement } from '../document/types';
   import type { Editor } from '../editor/store';
-  import { tekstStijlPatch } from '../editor/tekst-acties';
+  import { standaardStaart, tekstStijlPatch } from '../editor/tekst-acties';
+  import type { BallonVorm } from '../document/types';
   import { WORDART_PRESETS, wordartPreset } from '../assets/wordart-presets';
   import { wordartVoorbeeld } from '../elements/wordart';
   import type { WordArt, WordArtVorm } from '../document/types';
 
-  let { editor, el, onNieuw, onWijzig }: { editor: Editor; el: Element | null; onNieuw: () => void; onWijzig: (id: string) => void } = $props();
+  let { editor, el, onNieuw, onWijzig, onNieuweBallon }: { editor: Editor; el: Element | null; onNieuw: () => void; onWijzig: (id: string) => void; onNieuweBallon: (vorm: BallonVorm) => void } = $props();
+
   const tekst = $derived(el?.type === 'tekst' ? el : null);
+
+  const NIEUWE_BALLONNEN: { vorm: BallonVorm; naam: string; icoon: string }[] = [
+    { vorm: 'praat', naam: 'Praat', icoon: 'chat-circle' }, { vorm: 'denk', naam: 'Denk', icoon: 'cloud' }, { vorm: 'roep', naam: 'Roep', icoon: 'lightning' },
+  ];
+  type BallonKeuze = 'geen' | 'vlak' | BallonVorm;
+  const BALLONNEN: { id: BallonKeuze; naam: string }[] = [
+    { id: 'geen', naam: 'Geen' }, { id: 'vlak', naam: 'Vlak' }, { id: 'praat', naam: 'Praat' }, { id: 'denk', naam: 'Denk' }, { id: 'roep', naam: 'Roep' },
+  ];
+  const huidigeBallon = $derived<BallonKeuze>(!tekst?.ballon ? 'geen' : (tekst.ballonVorm ?? 'vlak'));
+  function kiesBallon(k: BallonKeuze) {
+    if (!tekst) return;
+    if (k === 'geen') zet({ ballon: null, ballonVorm: undefined, staart: undefined });
+    else if (k === 'vlak') zet({ ballon: tekst.ballon ?? '#FFFFFF', ballonVorm: undefined });
+    else zet({ ballon: tekst.ballon ?? '#FFFFFF', ballonVorm: k, staart: tekst.staart ?? standaardStaart(tekst) });
+  }
 
   function zet(patch: Partial<TekstElement>) {
     if (!tekst) return;
@@ -35,6 +52,9 @@
 
 <h2>Tekst</h2>
 <button id="tekst-nieuw" class="hoofd breed" onclick={onNieuw}><Icon name="plus" /> Nieuwe tekst</button>
+{#each NIEUWE_BALLONNEN as b}
+  <button id="ballon-nieuw-{b.vorm}" class="breed" onclick={() => onNieuweBallon(b.vorm)}><Icon name={b.icoon} /> {b.naam}ballon</button>
+{/each}
 
 {#if tekst}
   <button id="tekst-wijzig" class="breed" onclick={() => onWijzig(tekst.id)}><Icon name="pencil" /> Tekst wijzigen</button>
@@ -59,7 +79,12 @@
   <Schuif label="Regelafstand" min={0.8} max={2} stap={0.1} waarde={tekst.regelafstand} onLive={(v) => live({ regelafstand: v })} onAnnuleer={() => editor.annuleerVoorbeeld()} onWijzig={(v) => zet({ regelafstand: v })} />
   <button id="tekst-schaduw" class="breed" aria-pressed={tekst.schaduw} class:actief={tekst.schaduw} onclick={() => zet({ schaduw: !tekst.schaduw })}>Schaduw</button>
   <h3>Ballon</h3>
-  <KleurPalet waarde={tekst.ballon} metGeen onKies={(k) => zet({ ballon: k })} />
+  <div class="rij">
+    {#each BALLONNEN as b}
+      <button id="ballon-{b.id}" class:actief={huidigeBallon === b.id} aria-pressed={huidigeBallon === b.id} onclick={() => kiesBallon(b.id)}>{b.naam}</button>
+    {/each}
+  </div>
+  {#if tekst.ballon}<KleurPalet waarde={tekst.ballon} onKies={(k) => k && zet({ ballon: k })} />{/if}
   <h3>WordArt</h3>
   <div class="wordart">
     <button id="wordart-geen" class:actief={!tekst.wordart} onclick={() => zet({ wordart: null })}>Geen</button>

@@ -38,6 +38,7 @@ export const TOURS: Record<TourId, DriveStep[]> = {
   ],
   tekst: [
     stap('#tekst-nieuw', 'Nieuwe tekst', 'Tik hier en typ je tekst.'),
+    stap('#ballon-nieuw-praat', 'Tekstballon', 'Maak een ballon. Sleep het bolletje om de staart te verplaatsen. Dubbeltik op tekst om te typen.'),
     stap('#font-bangers', 'Letters', 'Kies een lettertype dat bij je collage past.'),
     stap('#wordart-regenboog', 'WordArt', 'Maak je tekst extra mooi: in een boog, als regenboog of met neon.'),
   ],

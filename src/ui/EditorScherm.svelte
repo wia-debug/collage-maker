@@ -28,9 +28,12 @@
   import FotoPaneel from './FotoPaneel.svelte';
   import TekstPaneel from './TekstPaneel.svelte';
   import TekstInvoer from './TekstInvoer.svelte';
+  import TekstOpCanvas from './TekstOpCanvas.svelte';
   import TekenPaneel from './TekenPaneel.svelte';
   import AchtergrondPaneel from './AchtergrondPaneel.svelte';
-  import { tekstKlaar } from '../editor/tekst-acties';
+  import { natuurlijkeBreedte, standaardStaart, tekstKlaar } from '../editor/tekst-acties';
+  import { maakTekst } from '../document/create';
+  import type { BallonVorm } from '../document/types';
   import { laadLettertypes } from '../assets/fonts';
   import { FORMATEN } from '../document/formats';
   import { voegFotoToe } from '../editor/foto-acties';
@@ -141,6 +144,13 @@
       // Dubbeltikken op een element opent zijn paneel weer (de lade kan dicht zijn).
       onDubbeltik: (id) => {
         const el = editor.get().collage.elementen.find((e) => e.id === id);
+        const portret = matchMedia('(orientation: portrait)').matches;
+        if (el?.type === 'tekst') {
+          // In portret blijft de lade dicht, zodat ze het tekstveld niet bedekt.
+          if (!portret) paneel = 'tekst';
+          wijzigTekst(id);
+          return;
+        }
         const p = el ? PANEEL_VOOR[el.type] : null;
         if (p) paneel = p;
       },
@@ -180,9 +190,28 @@
 
   let tekstInvoer: { openen(tekst: string, id: string | null): void };
 
+  let tekstOpCanvas: { openen(id: string): void };
+
+  // Gewone tekst typ je rechtstreeks op het werkveld; WordArt (gebogen tekst) via de balk bovenaan.
   function wijzigTekst(id: string) {
     const el = editor.get().collage.elementen.find((e) => e.id === id);
-    if (el?.type === 'tekst') tekstInvoer.openen(el.tekst, id);
+    if (el?.type !== 'tekst') return;
+    if (el.wordart) tekstInvoer.openen(el.tekst, id);
+    else tekstOpCanvas.openen(id);
+  }
+
+  function tekstOpCanvasKlaar(id: string, tekst: string, begin: string) {
+    if (tekst === begin) { editor.annuleerVoorbeeld(); return; }
+    tekstKlaar(editor, id, tekst);
+  }
+
+  // Moet synchroon vanuit de tik lopen, zodat het toetsenbord van de iPad meteen opent.
+  function nieuweBallon(vorm: BallonVorm) {
+    const f = FORMATEN[editor.get().collage.formaat];
+    const basis = { ...maakTekst({ x: f.breedte / 2, y: f.hoogte / 2, tekst: 'Hallo!', grootte: 60 }), ballon: '#FFFFFF', ballonVorm: vorm };
+    const el = { ...basis, breedte: natuurlijkeBreedte(basis, f.breedte * 0.8) };
+    editor.add({ ...el, staart: standaardStaart(el) });
+    tekstOpCanvas.openen(el.id);
   }
 
   let toonCamera = $state(false);
@@ -357,6 +386,7 @@
   <div class="vak-tools"><GereedschapBalk actief={paneel} onKies={(p) => { if (p === 'achtergrond') editor.select(null); paneel = paneel === p ? null : p; }} /></div>
   <div class="vak-canvas" id="canvas-vlak" role="application" aria-label="Collage" onpointerdowncapture={opWerkveldNeer}>
     <div class="canvas" bind:this={canvasEl}></div>
+    <TekstOpCanvas bind:this={tekstOpCanvas} {editor} {controller} onKlaar={tekstOpCanvasKlaar} />
     {#if keuze.length > 1}<KeuzeBalk {editor} {keuze} alle={$editorState.collage.elementen} />{:else if geselecteerd}<ContextBalk {editor} el={geselecteerd} onTekst={() => wijzigTekst(geselecteerd!.id)} onBijsnijden={() => openBijsnijden(geselecteerd!.id)} onAchtergrondWeg={() => void achtergrondWeg(geselecteerd!.id)} onMaakSticker={() => void maakSticker(geselecteerd!.id)} />{/if}
   </div>
   {#if paneel}
@@ -364,7 +394,7 @@
       {#if paneel === 'vormen'}<VormPaneel {editor} el={geselecteerd} />{/if}
       {#if paneel === 'stickers'}<StickerPaneel {editor} {assets} el={geselecteerd} {startPakket} {profielId} />{/if}
       {#if paneel === 'foto'}<FotoPaneel {editor} {assets} el={geselecteerd} onKiesFoto={kiesFoto} onCamera={openCamera} onBijsnijden={openBijsnijden} onAchtergrondWeg={(id) => void achtergrondWeg(id)} onMaakSticker={(id) => void maakSticker(id)} />{/if}
-      {#if paneel === 'tekst'}<TekstPaneel {editor} el={geselecteerd} onNieuw={() => tekstInvoer.openen('', null)} onWijzig={wijzigTekst} />{/if}
+      {#if paneel === 'tekst'}<TekstPaneel {editor} el={geselecteerd} onNieuw={() => tekstInvoer.openen('', null)} onWijzig={wijzigTekst} onNieuweBallon={nieuweBallon} />{/if}
       {#if paneel === 'tekenen'}<TekenPaneel {controller} />{/if}
       {#if paneel === 'achtergrond'}<AchtergrondPaneel {editor} {assets} achtergrond={$editorState.collage.achtergrond} />{/if}
       <!-- panelen -->

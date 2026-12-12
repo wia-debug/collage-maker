@@ -76,14 +76,12 @@ export function tekenBallonPad(c: PadCtx, vorm: BallonVorm, b: number, h: number
   }
   const v = punt ? staartVoet(b, h, punt) : null;
   if (v && punt) {
-    c.moveTo(v.a.x, v.a.y);
-    if (vorm === 'roep') {
-      // Gekartelde staart: een knik halverwege.
-      const m = { x: (v.a.x + punt.x) / 2 + (v.c.x - v.a.x) * 0.4, y: (v.a.y + punt.y) / 2 + (v.c.y - v.a.y) * 0.4 };
-      c.lineTo(m.x, m.y);
-    }
+    // Zelfde draairichting (met de klok mee) als het lichaam, anders laat de vulling een gat waar ze overlappen.
+    const opp = (punt.x - v.a.x) * (v.c.y - v.a.y) - (punt.y - v.a.y) * (v.c.x - v.a.x);
+    const [p1, p2] = opp > 0 ? [v.a, v.c] : [v.c, v.a];
+    c.moveTo(p1.x, p1.y);
     c.lineTo(punt.x, punt.y);
-    c.lineTo(v.c.x, v.c.y);
+    c.lineTo(p2.x, p2.y);
     c.closePath();
   }
 }

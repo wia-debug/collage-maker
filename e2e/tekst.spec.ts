@@ -15,9 +15,11 @@ test('tekst toevoegen, opmaken en leegmaken', async ({ page }) => {
   els = await elementen(page);
   expect(els[0]).toMatchObject({ lettertype: 'bangers', vet: true });
 
+  // De knop "Tekst" opent het veld rechtstreeks op het werkveld.
   await page.click('#ctx-tekst');
-  await page.fill('#tekst-veld', '');
-  await page.click('#tekst-klaar');
+  await expect(page.locator('#tekst-op-canvas')).toBeFocused();
+  await page.fill('#tekst-op-canvas', '');
+  await page.keyboard.press('Escape');
   expect(await elementen(page)).toHaveLength(0);
 });
 

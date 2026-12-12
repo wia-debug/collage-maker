@@ -276,7 +276,30 @@ export class CanvasController {
     c.elementen.forEach((el, i) => this.nodes.get(el.id)!.group.zIndex(i + 1));
     this.updateTransformer(s.selectedIds);
     this.updateStaartHandvat(s.selectedIds);
+    this.verbergBewerkteTekst();
     this.stage.batchDraw();
+  }
+
+  private bewerkId: string | null = null;
+
+  /** Verbergt de tekst van het element dat rechtstreeks getypt wordt (het tekstveld ligt erover); null toont hem weer. */
+  bewerkTekst(id: string | null): void {
+    const vorige = this.bewerkId;
+    this.bewerkId = id;
+    if (vorige && vorige !== id) this.nodes.get(vorige)?.group.find('Text').forEach((n) => n.show());
+    this.verbergBewerkteTekst();
+    this.stage.batchDraw();
+  }
+
+  private verbergBewerkteTekst(): void {
+    if (this.bewerkId) this.nodes.get(this.bewerkId)?.group.find('Text').forEach((n) => n.hide());
+  }
+
+  /** Absolute transformatie (t.o.v. het werkveld) en maat van een tekstelement, om er een tekstveld precies over te leggen. */
+  tekstMatrix(id: string): { matrix: number[]; breedte: number; hoogte: number } | null {
+    const g = this.nodes.get(id)?.group;
+    if (!g) return null;
+    return { matrix: g.getAbsoluteTransform().getMatrix(), breedte: g.offsetX() * 2, hoogte: g.offsetY() * 2 };
   }
 
   private staartHandvat!: Konva.Group;
