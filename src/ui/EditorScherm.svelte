@@ -447,6 +447,26 @@
       grid-template-areas: 'boven' 'opdracht' 'canvas' 'tools';
     }
     /* Schuiflade over het werkveld: het werkveld houdt zijn grootte, de collage verspringt niet. */
-    .vak-paneel { grid-area: canvas; align-self: end; z-index: 4; width: auto; max-height: 42dvh; border-radius: 24px 24px 0 0; box-shadow: 0 -6px 20px rgba(45, 42, 50, 0.18); }
+    .vak-paneel { grid-area: canvas; align-self: end; z-index: 4; width: auto; max-height: 34dvh; padding: 10px 12px 12px; border-radius: 20px 20px 0 0; box-shadow: 0 -6px 20px rgba(45, 42, 50, 0.18); }
+
+    /* Compacte lade: kleine koppen, geen uitlegzinnen, hoofdknoppen naast elkaar, keuzelijsten scrollen opzij.
+       Elk tikvlak blijft minstens 48 px (var(--knop)). */
+    .vak-paneel :global(h2) { font-size: 1rem; margin: 0 0 6px; }
+    .vak-paneel :global(h3) { font-size: 0.8rem; margin: 8px 0 4px; color: #6b6470; }
+    .vak-paneel :global(.tip) { display: none; }
+    .vak-paneel :global(.breed) { display: inline-flex; width: auto; margin: 0 6px 6px 0; padding: 0 14px; font-size: 0.9rem; }
+    .vak-paneel :global(:is(.raster, .filters, .stickers, .tegels, .fonts, .wordart, .palet, .tabs, .rij, .pakketten)) {
+      display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; margin-bottom: 6px; padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+    }
+    .vak-paneel :global(:is(.raster, .filters, .stickers, .tegels, .fonts, .wordart, .tabs, .rij, .pakketten) > *) {
+      flex: 0 0 auto; min-width: 56px; min-height: 48px; font-size: 0.72rem; padding: 4px 8px;
+    }
+    .vak-paneel :global(.raster > button) { min-height: 56px; }
+    .vak-paneel :global(.filters img) { width: 44px; height: 44px; }
+    .vak-paneel :global(:is(.stickers, .tegels) > *) { width: 56px; height: 56px; padding: 6px; }
+    .vak-paneel :global(.wordart > button) { width: 96px; }
+    .vak-paneel :global(.palet .kleur) { flex: 0 0 auto; width: 48px; height: 48px; min-width: 48px; min-height: 48px; }
+    .vak-paneel :global(.schuif) { margin-bottom: 6px; }
   }
 </style>

@@ -25,7 +25,7 @@
   button { flex-direction: column; gap: 2px; width: 84px; min-height: 72px; font-size: 0.8rem; background: transparent; }
   button.actief { background: var(--zon); }
   @media (orientation: portrait) {
-    .tools { flex-direction: row; justify-content: space-around; padding: 6px 4px max(6px, env(safe-area-inset-bottom)); overflow-x: auto; }
-    button { width: auto; min-width: 64px; }
+    .tools { flex: 1; flex-direction: row; justify-content: space-around; padding: 4px 4px max(4px, env(safe-area-inset-bottom)); overflow-x: auto; }
+    button { width: auto; min-width: 56px; min-height: 56px; font-size: 0.72rem; }
   }
 </style>

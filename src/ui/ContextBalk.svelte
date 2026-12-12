@@ -16,8 +16,8 @@
       <button id="ctx-bijsnijden" onclick={onBijsnijden}><Icon name="crop" /><span>Knip</span></button>
     {/if}
     {#if el.type === 'foto' && el.assetId}
-      <button id="ctx-verhouding" aria-pressed={el.verhoudingVast} onclick={() => editor.update(el.id, { verhoudingVast: !el.verhoudingVast })}>
-        <Icon name={el.verhoudingVast ? 'lock-simple-open' : 'lock-simple'} /><span>{el.verhoudingVast ? 'Verhouding los' : 'Verhouding vast'}</span>
+      <button id="ctx-verhouding" aria-pressed={el.verhoudingVast} aria-label={el.verhoudingVast ? 'Verhouding los' : 'Verhouding vast'} onclick={() => editor.update(el.id, { verhoudingVast: !el.verhoudingVast })}>
+        <Icon name={el.verhoudingVast ? 'lock-simple-open' : 'lock-simple'} /><span>Verhouding</span>
       </button>
     {/if}
     {#if el.type === 'foto' && el.assetId && onAchtergrondWeg}
@@ -37,6 +37,7 @@
 </div>
 
 <style>
-  .context-balk { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 6px; background: var(--paneel); border-radius: 22px; box-shadow: var(--schaduw); max-width: calc(100% - 20px); overflow-x: auto; z-index: 5; }
-  button { flex-direction: column; gap: 0; font-size: 0.72rem; min-width: 60px; background: transparent; }
+  .context-balk { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; background: var(--paneel); border-radius: 18px; box-shadow: var(--schaduw); max-width: calc(100% - 16px); overflow-x: auto; z-index: 5; }
+  button { flex-direction: column; gap: 0; font-size: 0.62rem; line-height: 1.1; min-width: 48px; min-height: 48px; padding: 2px 4px; border-radius: 12px; background: transparent; white-space: nowrap; }
+  button :global(.icoon) { width: 22px !important; height: 22px !important; }
 </style>

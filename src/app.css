@@ -11,7 +11,7 @@
   --werkvlak: #efe6d8;
   --schaduw: 0 6px 20px rgba(45, 42, 50, 0.12);
   --radius: 20px;
-  --knop: 56px;
+  --knop: 48px; /* minimaal tikvlak voor kindervingers */
   font-family: 'Nunito', system-ui, sans-serif;
   color: var(--inkt);
 }

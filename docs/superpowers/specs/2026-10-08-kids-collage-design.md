@@ -102,7 +102,7 @@ Het `.collage`-bestand is een ZIP met `collage.json`, een map `assets/` en `voor
 
 ### Bediening
 
-- Knoppen zijn minimaal 56 px.
+- Knoppen zijn minimaal 48 px (aangepast op 12 december 2026: compactere menu's, nog steeds groot genoeg voor kindervingers).
 - Eén vinger sleept. Twee vingers knijpen (schalen) en draaien. De hoeken van de `Transformer` werken ook met de muis.
 - Geen dubbeltik en geen lang drukken nodig. Elke actie is ook via een knop bereikbaar.
 - Rechtermuisknop opent het snelmenu.
