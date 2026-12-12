@@ -4,6 +4,9 @@
   import EditorScherm from './ui/EditorScherm.svelte';
   import Toast from './ui/Toast.svelte';
   import Confetti from './ui/Confetti.svelte';
+  import Icon from './ui/Icon.svelte';
+  import { updates } from './pwa/updates';
+  const nieuweVersie = updates.nieuweVersie;
   import { ontgrendelGeluid, zetGeluid } from './feedback/geluid';
   import { zetAnimatie } from './feedback/animatie';
   import OpruimDialoog from './ui/OpruimDialoog.svelte';
@@ -165,6 +168,12 @@
 {:else}
   <StartScherm onStart={start} {profiel} onWissel={profielenActief(inst) ? wissel : undefined} {collages} onOpen={open} onWis={wis} onOpenBestand={inst.toestel === 'ipad' ? undefined : openBestand} onLeerkracht={() => (toonLeerkracht = true)} onOntvang={() => (toonOntvang = true)} />
 {/if}
+{#if $nieuweVersie && inst && !collage}
+  <div id="nieuwe-versie" class="nieuwe-versie" role="status">
+    <Icon name="sparkle" /> Er is een nieuwe versie van de app.
+    <button id="nieuwe-versie-vernieuw" class="hoofd" onclick={() => void updates.vernieuw()}>Vernieuwen</button>
+  </div>
+{/if}
 {#if toonOntvang && inst && !collage}
   <OntvangDialoog {inst} onOpen={(p) => { toonOntvang = false; void openBestand(p); }} onSluit={() => (toonOntvang = false)} />
 {/if}
@@ -186,6 +195,7 @@
 
 <style>
   .laden { min-height: 100dvh; }
+  .nieuwe-versie { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 70; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 18px; background: var(--paneel); border-radius: 22px; box-shadow: var(--schaduw); font-weight: 700; max-width: calc(100% - 32px); }
   .boot-fout { min-height: 100dvh; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
   .boot-fout p { max-width: 560px; font-size: 1.15rem; line-height: 1.5; margin: 0; }
   .boot-fout .hoofd { padding: 0 24px; }

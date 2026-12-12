@@ -37,25 +37,28 @@ test.describe('portret: lade klapt dicht bij aanraken van het werkveld', () => {
     await tikOpCanvas(page, 100, 100);
     await expect(page.locator('#paneel-foto')).toHaveCount(0);
 
+    await page.click('#tool-vormen');
+    await expect(page.locator('#paneel-vormen')).toBeVisible();
     await page.evaluate(() => {
       const { editor, maakVorm } = window.__collage;
       editor.add(maakVorm({ x: 600, y: 300, vorm: 'ster', breedte: 200, hoogte: 200 }));
     });
-    await expect(page.locator('#paneel-vormen')).toBeVisible();
     await tikOpCanvas(page, 600, 300);
     await expect(page.locator('#paneel-vormen')).toHaveCount(0);
   });
 
-  test('een ander element kiezen opent zijn paneel', async ({ page }) => {
+  test('een ander element kiezen opent geen paneel (alleen dubbeltik doet dat)', async ({ page }) => {
     await openNieuweCollage(page);
     await page.evaluate(() => {
       const { editor, maakVorm } = window.__collage;
       editor.add(maakVorm({ x: 600, y: 300, vorm: 'ster', breedte: 200, hoogte: 200 }));
       editor.select(null);
     });
-    await page.click('#tool-foto');
+    await expect(page.locator('aside')).toHaveCount(0);
     await tikOpCanvas(page, 600, 300);
-    await expect(page.locator('#paneel-vormen')).toBeVisible();
+    await page.waitForTimeout(300);
+    await expect(page.locator('aside')).toHaveCount(0);
+    expect(await page.evaluate(() => window.__collage.editor.get().selectedIds.length)).toBe(1);
   });
 
   test('tijdens tekenen blijft de lade open', async ({ page }) => {

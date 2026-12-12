@@ -116,10 +116,12 @@
   const PANEEL_VOOR: Record<Element['type'], Paneel | null> = { foto: 'foto', tekst: 'tekst', sticker: 'stickers', vorm: 'vormen', tekening: null };
 
   // Alleen een ándere keuze opent een paneel, niet elke wijziging van de collage.
+  // In portretstand nooit: daar ligt het paneel als lade over het werkveld; dubbeltikken of de knoppen openen het.
   const gekozenId = $derived($editorState.selectedId);
   $effect(() => {
     const id = gekozenId;
     untrack(() => {
+      if (matchMedia('(orientation: portrait)').matches) return;
       const el = editor.get().collage.elementen.find((e) => e.id === id);
       const p = el ? PANEEL_VOOR[el.type] : null;
       if (p) paneel = p;
