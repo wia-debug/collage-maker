@@ -603,3 +603,22 @@ describe('knijpen met meerdere gekozen', () => {
     expect(ga.isDragging()).toBe(false);
   });
 });
+
+describe('dubbeltik', () => {
+  it('meldt het element bij dubbeltikken of dubbelklikken', () => {
+    div = document.createElement('div');
+    div.style.cssText = 'width:800px;height:600px;position:fixed;left:0;top:0';
+    document.body.append(div);
+    const ed = createEditor(nieuweCollage('vierkant'));
+    const gemeld: string[] = [];
+    const c = new CanvasController(div, ed, leeg, { onDubbeltik: (id) => gemeld.push(id) });
+    ctrl = c;
+    const v = maakVorm({ x: 100, y: 100, vorm: 'rechthoek', breedte: 50, hoogte: 50 });
+    ed.add(v);
+    const vorm = c.group(v.id)!.getChildren()[0];
+    c.stage.fire('dbltap', { target: vorm, evt: new MouseEvent('dblclick') }, true);
+    c.stage.fire('dblclick', { target: vorm, evt: new MouseEvent('dblclick') }, true);
+    c.stage.fire('dblclick', { target: c.stage, evt: new MouseEvent('dblclick') }, true);
+    expect(gemeld).toEqual([v.id, v.id]);
+  });
+});

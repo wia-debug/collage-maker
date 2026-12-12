@@ -11,7 +11,7 @@ import { alleenTransform } from './vergelijk';
 import { herUitsnede } from './uitsnede';
 import { pinchDelta, type Punt } from './pinch';
 
-export interface ControllerOpties { onVakTik?(id: string): void }
+export interface ControllerOpties { onVakTik?(id: string): void; onDubbeltik?(id: string): void }
 
 export type Gereedschap = 'selecteer' | 'teken' | 'gum';
 
@@ -318,6 +318,11 @@ export class CanvasController {
       if (meer) { this.editor.toggleSelect(n.el.id); return; }
       this.editor.select(n.el.id);
       if (n.el.type === 'foto' && !n.el.assetId) this.opties.onVakTik?.(n.el.id);
+    });
+    this.stage.on('dblclick dbltap', (e) => {
+      if (this.gereedschap !== 'selecteer') return;
+      const n = this.elementVan(e.target);
+      if (n) this.opties.onDubbeltik?.(n.el.id);
     });
     this.stage.on('pointerdown', (e) => {
       if (this.gereedschap === 'selecteer') {

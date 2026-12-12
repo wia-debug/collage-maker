@@ -134,7 +134,15 @@
   let stopWeg: () => void = () => {};
   onMount(async () => {
     await Promise.all([assets.preload(editor.get().collage), laadLettertypes()]);
-    controller = new CanvasController(canvasEl, editor, assets, { onVakTik: (id) => kiesFoto(id) });
+    controller = new CanvasController(canvasEl, editor, assets, {
+      onVakTik: (id) => kiesFoto(id),
+      // Dubbeltikken op een element opent zijn paneel weer (de lade kan dicht zijn).
+      onDubbeltik: (id) => {
+        const el = editor.get().collage.elementen.find((e) => e.id === id);
+        const p = el ? PANEEL_VOOR[el.type] : null;
+        if (p) paneel = p;
+      },
+    });
     stopToe = editor.opToevoegen((el) => { speel('plop'); if (magAnimeren()) requestAnimationFrame(() => controller?.springOp(el.id)); });
     stopWeg = editor.opWissen(() => speel('zoef'));
     if (import.meta.env.MODE === 'e2e') (window as any).__collage = { editor, assets, controller, maakVorm };

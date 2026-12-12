@@ -65,3 +65,18 @@ test.describe('portret: lade klapt dicht bij aanraken van het werkveld', () => {
     await expect(page.locator('#paneel-tekenen')).toBeVisible();
   });
 });
+
+test('portret: dubbeltikken op een element opent zijn paneel weer', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await openNieuweCollage(page);
+  await page.evaluate(() => {
+    const { editor, maakVorm } = window.__collage;
+    editor.add(maakVorm({ x: 600, y: 300, vorm: 'ster', breedte: 200, hoogte: 200 }));
+  });
+  await tikOpCanvas(page, 600, 300);
+  await expect(page.locator('#paneel-vormen')).toHaveCount(0);
+  await page.waitForTimeout(600); // los van de vorige tik, anders telt die mee als dubbelklik
+  const p = await page.evaluate(() => window.__collage.controller.naarScherm(600, 300));
+  await page.mouse.dblclick(p.x, p.y);
+  await expect(page.locator('#paneel-vormen')).toBeVisible();
+});
