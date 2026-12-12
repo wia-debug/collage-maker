@@ -64,6 +64,7 @@ export class CanvasController {
       boundBoxFunc: (oud, nieuw) => ((Math.abs(nieuw.width) < MIN_MAAT && Math.abs(nieuw.width) < Math.abs(oud.width)) || (Math.abs(nieuw.height) < MIN_MAAT && Math.abs(nieuw.height) < Math.abs(oud.height)) ? oud : nieuw),
     });
     this.ui.add(this.transformer);
+    this.maakStaartHandvat();
     this.stage.add(this.content, this.ui);
     this.bindEvents();
     window.addEventListener('pointerup', this.opVensterLos);
@@ -274,7 +275,54 @@ export class CanvasController {
     this.achtergrond!.zIndex(0);
     c.elementen.forEach((el, i) => this.nodes.get(el.id)!.group.zIndex(i + 1));
     this.updateTransformer(s.selectedIds);
+    this.updateStaartHandvat(s.selectedIds);
     this.stage.batchDraw();
+  }
+
+  private staartHandvat!: Konva.Group;
+  private staartSleept = false;
+
+  // Rond handvat aan de punt van de staart van een tekstballon: groot onzichtbaar tikvlak (48 px) met een zichtbaar bolletje.
+  private maakStaartHandvat(): void {
+    const h = new Konva.Group({ name: 'staart-handvat', draggable: true, visible: false });
+    h.add(new Konva.Circle({ name: 'staart-tikvlak', radius: 24, fill: 'rgba(0,0,0,0.001)' }));
+    h.add(new Konva.Circle({ radius: 10, fill: '#FFFFFF', stroke: '#5AA9F2', strokeWidth: 3, listening: false }));
+    h.on('dragstart', () => { this.staartSleept = true; });
+    h.on('dragmove', () => {
+      const id = h.getAttr('elementId') as string | undefined;
+      const st = id ? this.staartUitHandvat(id) : null;
+      if (id && st) this.editor.voorbeeld(id, { staart: st });
+    });
+    h.on('dragend', () => {
+      this.staartSleept = false;
+      const id = h.getAttr('elementId') as string | undefined;
+      const st = id ? this.staartUitHandvat(id) : null;
+      if (id && st) this.editor.update(id, { staart: st });
+    });
+    this.ui.add(h);
+    this.staartHandvat = h;
+  }
+
+  private staartUitHandvat(id: string): { dx: number; dy: number } | null {
+    const g = this.nodes.get(id)?.group;
+    if (!g) return null;
+    const p = g.getAbsoluteTransform().copy().invert().point(this.staartHandvat.getAbsolutePosition());
+    return { dx: p.x - g.offsetX(), dy: p.y - g.offsetY() };
+  }
+
+  private updateStaartHandvat(ids: string[]): void {
+    const h = this.staartHandvat;
+    const n = ids.length === 1 ? this.nodes.get(ids[0]) : undefined;
+    const el = n?.el;
+    const toon = !!n && el?.type === 'tekst' && !!el.ballon && !!el.ballonVorm && !!el.staart && !el.vergrendeld && !el.wordart && this.gereedschap === 'selecteer';
+    h.visible(toon);
+    if (!toon || !n || el?.type !== 'tekst' || !el.staart) return;
+    h.setAttr('elementId', el.id);
+    // Handvat even groot op het scherm, ongeacht de zoom van het canvas.
+    h.scale({ x: 1 / this.stage.scaleX(), y: 1 / this.stage.scaleY() });
+    if (this.staartSleept) return;
+    h.absolutePosition(n.group.getAbsoluteTransform().point({ x: n.group.offsetX() + el.staart.dx, y: n.group.offsetY() + el.staart.dy }));
+    h.moveToTop();
   }
 
   protected updateTransformer(ids: string[]): void {

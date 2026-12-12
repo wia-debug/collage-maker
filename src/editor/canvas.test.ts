@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import Konva from 'konva';
 import { CanvasController } from './canvas';
 import { createEditor } from './store';
-import { maakFoto, maakTekening, maakVorm, nieuweCollage } from '../document/create';
+import { maakFoto, maakTekening, maakTekst, maakVorm, nieuweCollage } from '../document/create';
 
 const leeg = { image: () => undefined };
 let ctrl: CanvasController | null = null;
@@ -620,5 +620,47 @@ describe('dubbeltik', () => {
     c.stage.fire('dblclick', { target: vorm, evt: new MouseEvent('dblclick') }, true);
     c.stage.fire('dblclick', { target: c.stage, evt: new MouseEvent('dblclick') }, true);
     expect(gemeld).toEqual([v.id, v.id]);
+  });
+});
+
+describe('staarthandvat', () => {
+  const ballon = (extra = {}) => ({ ...maakTekst({ x: 400, y: 300, tekst: 'Hoi', breedte: 200, grootte: 40 }), ballon: '#FFFFFF', ballonVorm: 'praat' as const, staart: { dx: -50, dy: 120 }, ...extra });
+  const handvat = (c: CanvasController) => c.stage.findOne('.staart-handvat') as Konva.Group | undefined;
+
+  it('verschijnt alleen bij één gekozen ballon met staart', () => {
+    const { editor, ctrl } = opzet();
+    const b = ballon();
+    editor.add(b);
+    expect(handvat(ctrl)?.visible()).toBe(true);
+    editor.update(b.id, { vergrendeld: true });
+    expect(handvat(ctrl)?.visible()).toBe(false);
+    editor.update(b.id, { vergrendeld: false, ballonVorm: undefined });
+    expect(handvat(ctrl)?.visible()).toBe(false);
+    editor.update(b.id, { ballonVorm: 'praat' });
+    const v = maakVorm({ x: 100, y: 100, vorm: 'ster', breedte: 50, hoogte: 50 });
+    editor.add(v);
+    editor.selectMany([b.id, v.id]);
+    expect(handvat(ctrl)?.visible()).toBe(false);
+  });
+
+  it('staat op de punt, ook na schalen, en slepen is één stap', () => {
+    const { editor, ctrl } = opzet();
+    const b = ballon({ schaalX: 2, schaalY: 2 });
+    editor.add(b);
+    const g = ctrl.group(b.id)!;
+    const verwacht = g.getAbsoluteTransform().point({ x: g.offsetX() - 50, y: g.offsetY() + 120 });
+    const h = handvat(ctrl)!;
+    expect(h.getAbsolutePosition().x).toBeCloseTo(verwacht.x, 3);
+    expect(h.getAbsolutePosition().y).toBeCloseTo(verwacht.y, 3);
+    const doel = g.getAbsoluteTransform().point({ x: g.offsetX() + 80, y: g.offsetY() + 150 });
+    h.fire('dragstart');
+    h.absolutePosition(doel);
+    h.fire('dragmove');
+    h.fire('dragend');
+    const el = editor.get().collage.elementen[0] as ReturnType<typeof ballon>;
+    expect(el.staart.dx).toBeCloseTo(80, 3);
+    expect(el.staart.dy).toBeCloseTo(150, 3);
+    editor.undo();
+    expect((editor.get().collage.elementen[0] as ReturnType<typeof ballon>).staart).toEqual({ dx: -50, dy: 120 });
   });
 });
